@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Santa Claude</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;700&display=swap">
+<style>
+/* Layout: winter-sky header band, people as gift-tag tabs, the chosen person's wishes as tags tied with a string */
+:root {
+  --bg: #eef2f4;
+  --paper: #ffffff;
+  --ink: #18242b;
+  --muted: #5b6b73;
+  --line: #d3dde2;
+  --pine: #1f5a49;
+  --pine-ink: #ffffff;
+  --berry: #b3263c;
+  --gold: #b8862b;
+  --tag: #fbf8f1;
+  --ok: #2f7d4f;
+  --sky1: #163a4a;
+  --sky2: #23596a;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f171c; --paper: #17232a; --ink: #e6eef1; --muted: #9bb0b9; --line: #2a3a42;
+  --pine: #3f9a7e; --pine-ink: #0b1a15; --berry: #e2566b; --gold: #d9a94b; --tag: #1c2a31; --ok: #5cc28a;
+  --sky1: #0b2430; --sky2: #133848; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f171c; --paper: #17232a; --ink: #e6eef1; --muted: #9bb0b9; --line: #2a3a42;
+  --pine: #3f9a7e; --pine-ink: #0b1a15; --berry: #e2566b; --gold: #d9a94b; --tag: #1c2a31; --ok: #5cc28a;
+  --sky1: #0b2430; --sky2: #133848; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.hero { background: linear-gradient(160deg, var(--sky1), var(--sky2)); color: #f3f7f8; margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); position: relative; overflow: hidden; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero .wrap { position: relative; padding-block: 28px 24px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.1rem, 6vw, 3.2rem); line-height: 1; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 em { font-style: normal; color: #f6c76a; }
+.hero p { margin: 8px 0 0; color: #c9dbe1; max-width: 46ch; }
+.countdown { font-variant-numeric: tabular-nums; text-align: right; }
+.countdown b { font-family: var(--display); font-size: 2.2rem; display: block; line-height: 1; color: #f6c76a; }
+.countdown span { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: #c9dbe1; }
+
+main.wrap { padding-block: 20px 48px; display: grid; gap: 20px; }
+.notice { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; color: var(--muted); }
+.notice strong { color: var(--ink); }
+.notice.warn { border-color: var(--gold); }
+
+.me-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between; }
+.me-bar .who { color: var(--muted); }
+.me-bar .who b { color: var(--ink); }
+
+.onboard { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 14px; }
+.onboard h2 { font-family: var(--display); margin: 0; font-size: 1.5rem; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+input[type=text], input[type=url], textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-width: 0; }
+input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.grow { flex: 1 1 220px; }
+button { font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; padding: 9px 14px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+button.primary { background: var(--pine); color: var(--pine-ink); border-color: var(--pine); }
+button.berry { background: var(--berry); color: #fff; border-color: var(--berry); }
+button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 8px; font-weight: 500; }
+button.ghost:hover { color: var(--berry); }
+button:disabled { opacity: 0.55; cursor: default; }
+
+.tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.tab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 7px 14px 7px 8px; background: var(--paper); }
+.tab .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 0.72rem; font-weight: 700; color: #fff; }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.tab .count { font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 500; }
+.tab[aria-selected="true"] .count { color: inherit; opacity: 0.7; }
+.tab.add { padding-left: 14px; border-style: dashed; color: var(--muted); }
+.tab.mine { padding-left: 14px; }
+
+.panel { display: grid; gap: 16px; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.panel-head h2 { font-family: var(--display); font-size: 1.7rem; margin: 0; text-wrap: balance; }
+.panel-head .sub { color: var(--muted); font-size: 0.92rem; }
+
+.addform { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; }
+.addform label { font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+
+.tags { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.tag { position: relative; background: var(--tag); border: 1px solid var(--line); border-radius: 6px 14px 14px 6px; padding: 16px 16px 14px 30px; display: grid; gap: 8px; min-width: 0; align-content: start; }
+.tag::before { content: ""; position: absolute; left: 10px; top: 18px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--gold); background: var(--bg); }
+.tag .what { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+.tag .note { color: var(--muted); overflow-wrap: anywhere; white-space: pre-wrap; }
+.tag a { color: var(--pine); overflow-wrap: anywhere; font-weight: 600; }
+.tag .meta { font-size: 0.8rem; color: var(--muted); }
+.tag .foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; margin-top: 4px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
+.pill.free { background: color-mix(in srgb, var(--pine) 14%, transparent); color: var(--pine); }
+.pill.taken { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }
+.pill.mine { background: color-mix(in srgb, var(--berry) 14%, transparent); color: var(--berry); }
+.pill.bought { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.pill.secret { background: color-mix(in srgb, var(--berry) 10%, transparent); color: var(--berry); }
+.tag.done { opacity: 0.72; }
+.empty { border: 1px dashed var(--line); border-radius: 12px; padding: 22px; color: var(--muted); text-align: center; }
+.hint { color: var(--muted); font-size: 0.88rem; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-weight: 600; max-width: calc(100% - 32px); }
+@media (prefers-reduced-motion: reduce) { .hero canvas { display: none; } }
+</style>
+
+<header class="hero">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <h1>Santa <em>Claude</em></h1>
+      <p>Napiš, co by sis přál(a) k Vánocům, a zamluv dárek pro ostatní. Kdo co komu kupuje, obdarovaný neuvidí.</p>
+    </div>
+    <div class="countdown" id="countdown"></div>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <div class="notice" id="loading">Načítám přání…</div>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  // ---------- snow + countdown ----------
+  const cv = document.getElementById("snow");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce && cv.getContext) {
+    const ctx = cv.getContext("2d");
+    let flakes = [], w = 0, h = 0;
+    function size() { w = cv.width = cv.clientWidth; h = cv.height = cv.clientHeight;
+      flakes = Array.from({ length: Math.round(w / 9) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.8 + 0.6, s: Math.random() * 0.4 + 0.15 })); }
+    size(); addEventListener("resize", size);
+    (function tick() { ctx.clearRect(0, 0, w, h); ctx.fillStyle = "rgba(255,255,255,0.75)";
+      for (const f of flakes) { f.y += f.s; f.x += Math.sin(f.y / 30) * 0.2; if (f.y > h) { f.y = -2; f.x = Math.random() * w; }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); }
+      requestAnimationFrame(tick); })();
+  }
+  (function countdown() {
+    const now = new Date();
+    let eve = new Date(now.getFullYear(), 11, 24);
+    if (now > new Date(now.getFullYear(), 11, 26)) eve = new Date(now.getFullYear() + 1, 11, 24);
+    const days = Math.ceil((eve - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+    const box = document.getElementById("countdown");
+    const b = document.createElement("b"), s = document.createElement("span");
+    if (days > 0) { b.textContent = days; s.textContent = days === 1 ? "den do Štědrého dne" : days < 5 ? "dny do Štědrého dne" : "dní do Štědrého dne"; }
+    else { b.textContent = "Veselé Vánoce"; s.textContent = "Štědrý den je tady"; }
+    box.append(b, s);
+  })();
+
+  // ---------- helpers ----------
+  function el(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : v);
+    }
+    for (const k of kids.flat()) if (k != null && k !== false) n.append(k.nodeType ? k : String(k));
+    return n;
+  }
+  const palette = ["#b3263c", "#1f5a49", "#b8862b", "#2c6d8f", "#7a4b8c", "#a4552b"];
+  function colorFor(id) { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return palette[h % palette.length]; }
+  function initials(name) { return (name || "?").trim().split(/\s+/).map(p => p[0]).join("").slice(0, 2).toUpperCase(); }
+  function safeUrl(u) { u = (u || "").trim(); return /^https:\/\//i.test(u) ? u : ""; }
+  let toastT;
+  function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+  function plural(n, a, b, c) { return n === 1 ? a : (n >= 2 && n <= 4) ? b : c; }
+
+  // ---------- state ----------
+  const S = { db: null, fs: null, meId: lsGet("santa.me") || "", people: [], wishes: [], claims: {}, loaded: { p: false, w: false, c: false }, view: lsGet("santa.view") || "", busy: false, stale: false, error: "" };
+  const app = document.getElementById("app");
+
+  function myPerson() { return personById(S.meId); }
+  function personById(id) { return S.people.find(p => p.id === id) || null; }
+  function isMe(personId) { return !!personId && personId === S.meId; }
+
+  async function run(fn, okMsg) {
+    if (S.busy) return; S.busy = true; render();
+    try { const r = await fn(); if (okMsg && r !== false) toast(okMsg); }
+    catch (e) { console.warn(e); toast("Uložení se nepovedlo. Zkontroluj připojení a zkus to znovu."); }
+    finally { S.busy = false; render(); }
+  }
+
+  // ---------- actions ----------
+  const F = () => S.fs;
+  function setMe(id) { S.meId = id; lsSet("santa.me", id); S.view = id; lsSet("santa.view", id); }
+  function createMe(name) {
+    name = name.trim(); if (!name) return;
+    return run(async () => {
+      const ref = await F().addDoc(F().collection(S.db, "people"), { name: name.slice(0, 60), createdAt: Date.now() });
+      setMe(ref.id);
+    }, "Vítej, " + name + "!");
+  }
+  function pickMe(p) { setMe(p.id); toast("Ahoj, " + p.name + "!"); render(); }
+  function logout() { S.meId = ""; lsSet("santa.me", ""); render(); }
+  function addPerson(name) {
+    name = name.trim(); if (!name) return;
+    return run(async () => {
+      const ref = await F().addDoc(F().collection(S.db, "people"), { name: name.slice(0, 60), createdBy: S.meId, createdAt: Date.now() });
+      setView(ref.id);
+    }, "Přidáno: " + name);
+  }
+  function removePerson(p) { return run(() => F().deleteDoc(F().doc(S.db, "people", p.id)), "Smazáno"); }
+  function addWish(personId, text, link, note) {
+    text = text.trim(); if (!text) return;
+    return run(() => F().addDoc(F().collection(S.db, "wishes"), { personId, text: text.slice(0, 200), link: safeUrl(link).slice(0, 500), note: note.trim().slice(0, 500), addedBy: S.meId, createdAt: Date.now() }),
+      isMe(personId) ? "Přání přidáno" : "Tip přidán, " + (personById(personId)?.name || "obdarovaný") + " ho neuvidí");
+  }
+  function removeWish(w) {
+    return run(async () => { await F().deleteDoc(F().doc(S.db, "wishes", w.id)); await F().deleteDoc(F().doc(S.db, "claims", w.id)); }, "Přání smazáno");
+  }
+  function claimWish(w) {
+    return run(async () => {
+      const ref = F().doc(S.db, "claims", w.id);
+      const ok = await F().runTransaction(S.db, async tx => {
+        const cur = await tx.get(ref);
+        if (cur.exists() && cur.data().byPerson) return false;
+        tx.set(ref, { wishId: w.id, personId: w.personId, byPerson: S.meId, bought: false, at: Date.now() });
+        return true;
+      });
+      if (!ok) { toast("Tohle už někdo zamluvil."); return false; }
+    }, "Zamluveno. Ostatní uvidí, že to kupuješ ty.");
+  }
+  function unclaim(w) { return run(() => F().deleteDoc(F().doc(S.db, "claims", w.id)), "Rezervace zrušena"); }
+  function toggleBought(w, c) { return run(() => F().updateDoc(F().doc(S.db, "claims", w.id), { bought: !c.bought })); }
+  function setView(v) { S.view = v; lsSet("santa.view", v); render(); }
+
+  // ---------- render ----------
+  function render() {
+    const focusId = document.activeElement && document.activeElement.id;
+    const keep = {};
+    app.querySelectorAll("input,textarea").forEach(i => { if (i.id) keep[i.id] = i.value; });
+    app.replaceChildren(...view());
+    for (const [id, v] of Object.entries(keep)) { const i = document.getElementById(id); if (i) i.value = v; }
+    if (focusId) { const f = document.getElementById(focusId); if (f) f.focus(); }
+  }
+
+  function view() {
+    const out = [];
+    if (S.error) return [el("div", { class: "notice warn" }, el("strong", null, "Stránka teď nefunguje. "), S.error)];
+    if (!(S.loaded.p && S.loaded.w && S.loaded.c)) return [el("div", { class: "notice" }, S.stale ? "Data se zatím nepodařilo načíst. Zkontroluj připojení, stránka to zkouší dál." : "Načítám přání…")];
+
+    const me = myPerson();
+    if (!me) return [onboarding()];
+    out.push(el("div", { class: "me-bar" },
+      el("div", { class: "who" }, "Jsi tu jako ", el("b", null, me.name)),
+      el("button", { class: "ghost", onclick: logout }, "Nejsi " + me.name + "? Změnit")));
+
+    const people = [...S.people].sort((a, b) => (isMe(b.id) - isMe(a.id)) || a.name.localeCompare(b.name, "cs"));
+    if (!S.view) S.view = me.id;
+
+    const tabs = el("div", { class: "tabs", role: "tablist", "aria-label": "Lidé" });
+    for (const p of people) {
+      tabs.append(el("button", { class: "tab", role: "tab", "aria-selected": String(S.view === p.id), onclick: () => setView(p.id) },
+        el("span", { class: "dot", style: "background:" + colorFor(p.id) }, initials(p.name)),
+        isMe(p.id) ? "Já" : p.name, el("span", { class: "count" }, visibleWishes(p.id).length)));
+    }
+    tabs.append(el("button", { class: "tab mine", role: "tab", "aria-selected": String(S.view === "shopping"), onclick: () => setView("shopping") }, "Co kupuju já"));
+    tabs.append(el("button", { class: "tab add", onclick: () => setView("add-person") }, "+ Přidat člověka"));
+    out.push(tabs);
+
+    if (S.view === "add-person") out.push(addPersonPanel());
+    else if (S.view === "shopping") out.push(shoppingPanel());
+    else out.push(personPanel(personById(S.view)));
+    return out;
+  }
+
+  function visibleWishes(personId) {
+    // On my own list, hide tips others added for me (surprise).
+    return S.wishes.filter(w => w.personId === personId && !(isMe(personId) && w.addedBy !== S.meId));
+  }
+
+  function onboarding() {
+    const people = [...S.people].sort((a, b) => a.name.localeCompare(b.name, "cs"));
+    const box = el("section", { class: "onboard" },
+      el("h2", null, "Kdo jsi?"),
+      el("div", { class: "hint" }, people.length ? "Vyber své jméno. Když tu ještě nejsi, napiš ho níž." : "Napiš jméno, pod kterým tě ostatní znají."));
+    if (people.length) box.append(el("div", { class: "row" }, people.map(p => el("button", { type: "button", onclick: () => pickMe(p) },
+      el("span", { class: "dot", style: "display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:0.7rem;margin-right:6px;background:" + colorFor(p.id) }, initials(p.name)), p.name))));
+    const inp = el("input", { type: "text", id: "me-name", class: "grow", placeholder: "Např. Petra", maxlength: "60", "aria-label": "Tvoje jméno" });
+    box.append(el("form", { class: "row", onsubmit: e => { e.preventDefault(); createMe(inp.value); } }, inp, el("button", { class: "primary", type: "submit", disabled: S.busy }, "Jsem tu nový/á")));
+    box.append(el("div", { class: "hint" }, "Tvoje přání uvidí všichni. Co ti kdo kupuje, uvidíš až pod stromečkem."));
+    return box;
+  }
+
+  function addPersonPanel() {
+    const inp = el("input", { type: "text", id: "new-person", class: "grow", placeholder: "Např. Babička, Tomášek", maxlength: "60", "aria-label": "Jméno" });
+    return el("section", { class: "panel" },
+      el("div", { class: "panel-head" }, el("h2", null, "Přidat člověka"), el("div", { class: "sub" }, "Třeba pro děti nebo pro někoho, kdo stránku sám nepoužívá.")),
+      el("form", { class: "row addform", onsubmit: e => { e.preventDefault(); addPerson(inp.value); } }, inp, el("button", { class: "primary", type: "submit", disabled: S.busy }, "Přidat")));
+  }
+
+  function wishForm(p, mine) {
+    const t = el("input", { type: "text", id: "w-text", placeholder: mine ? "Co by sis přál(a)?" : "Co by si " + p.name + " přál(a)?", maxlength: "200" });
+    const l = el("input", { type: "url", id: "w-link", placeholder: "https://… (nepovinné)" });
+    const n = el("textarea", { id: "w-note", rows: "2", placeholder: "Velikost, barva, poznámka (nepovinné)", maxlength: "500" });
+    return el("form", { class: "addform", onsubmit: e => { e.preventDefault(); if (l.value && !safeUrl(l.value)) { toast("Odkaz musí začínat https://"); return; } addWish(p.id, t.value, l.value, n.value); t.value = l.value = n.value = ""; } },
+      el("label", { for: "w-text" }, mine ? "Moje nové přání" : "Přidat tip pro " + p.name), t,
+      el("label", { for: "w-link" }, "Odkaz"), l,
+      el("label", { for: "w-note" }, "Poznámka"), n,
+      el("div", { class: "row" }, el("button", { class: "primary", type: "submit", disabled: S.busy }, mine ? "Přidat přání" : "Přidat tip"),
+        !mine ? el("span", { class: "hint" }, p.name + " tento tip neuvidí.") : null));
+  }
+
+  function personPanel(p) {
+    if (!p) return el("div", { class: "empty" }, "Vyber člověka nahoře.");
+    const mine = isMe(p.id);
+    const list = visibleWishes(p.id).sort((a, b) => a.createdAt - b.createdAt);
+    const free = list.filter(w => !S.claims[w.id]).length;
+    const sub = mine ? (list.length ? "Ostatní vidí tvá přání. Kdo co kupuje, je před tebou schované." : "")
+      : list.length + " přání, volných " + free;
+    const panel = el("section", { class: "panel" }, el("div", { class: "panel-head" }, el("h2", null, mine ? "Můj seznam přání" : p.name), el("div", { class: "sub" }, sub)));
+    panel.append(wishForm(p, mine));
+    if (!list.length) panel.append(el("div", { class: "empty" }, mine ? "Zatím tu nic není. Napiš první přání a ostatní budou vědět, čím tě potěšit." : p.name + " zatím nic nenapsal(a). Můžeš přidat tip."));
+    else panel.append(el("div", { class: "tags" }, list.map(w => wishTag(w, mine))));
+    if (!mine && p.createdBy === S.meId && !S.wishes.some(w => w.personId === p.id))
+      panel.append(el("div", null, el("button", { class: "ghost", onclick: () => removePerson(p) }, "Odebrat " + p.name)));
+    return panel;
+  }
+
+  function wishTag(w, mine) {
+    const c = S.claims[w.id];
+    const byName = c && (isMe(c.byPerson) ? "ty" : (personById(c.byPerson)?.name || "někdo"));
+    const tip = w.addedBy && w.addedBy !== w.personId;
+    const kids = [el("div", { class: "what" }, w.text)];
+    if (w.note) kids.push(el("div", { class: "note" }, w.note));
+    const url = safeUrl(w.link);
+    if (url) kids.push(el("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, (() => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return "Odkaz"; } })()));
+    if (tip && !mine) kids.push(el("span", { class: "pill secret" }, "Tajný tip od " + (isMe(w.addedBy) ? "tebe" : (personById(w.addedBy)?.name || "ostatních"))));
+    const foot = el("div", { class: "foot" });
+    if (!mine) {
+      if (!c) foot.append(el("span", { class: "pill free" }, "Volné"),
+        el("button", { class: "berry", disabled: S.busy, onclick: () => claimWish(w) }, "Koupím to já"));
+      else if (isMe(c.byPerson)) foot.append(el("span", { class: c.bought ? "pill bought" : "pill mine" }, c.bought ? "Koupeno, kupuješ ty" : "Zamluvil(a) jsi ty"),
+        el("div", { class: "row" },
+          el("button", { disabled: S.busy, onclick: () => toggleBought(w, c) }, c.bought ? "Ještě nemám" : "Mám koupeno"),
+          el("button", { class: "ghost", disabled: S.busy, onclick: () => unclaim(w) }, "Zrušit")));
+      else foot.append(el("span", { class: c.bought ? "pill bought" : "pill taken" }, (c.bought ? "Koupeno: " : "Zamluvil(a): ") + byName));
+    }
+    if (isMe(w.addedBy) || mine) foot.append(el("button", { class: "ghost", disabled: S.busy, onclick: () => removeWish(w) }, "Smazat"));
+    if (foot.childNodes.length) kids.push(foot);
+    return el("article", { class: "tag" + (c && c.bought && !mine ? " done" : "") }, kids);
+  }
+
+  function shoppingPanel() {
+    const items = Object.values(S.claims).filter(c => isMe(c.byPerson)).map(c => ({ c, w: S.wishes.find(w => w.id === c.wishId) })).filter(x => x.w);
+    const bought = items.filter(x => x.c.bought).length;
+    const panel = el("section", { class: "panel" }, el("div", { class: "panel-head" }, el("h2", null, "Co kupuju já"),
+      el("div", { class: "sub" }, items.length ? "Koupeno " + bought + " z " + items.length : "")));
+    if (!items.length) { panel.append(el("div", { class: "empty" }, "Zatím nic. Otevři seznam někoho jiného a klikni na Koupím to já.")); return panel; }
+    const byPerson = {};
+    for (const x of items) (byPerson[x.w.personId] ||= []).push(x);
+    for (const [pid, xs] of Object.entries(byPerson)) {
+      panel.append(el("h3", { style: "margin:4px 0 -4px;font-family:var(--display)" }, "Pro " + (personById(pid)?.name || "?")));
+      panel.append(el("div", { class: "tags" }, xs.map(x => wishTag(x.w, false))));
+    }
+    return panel;
+  }
+
+  // ---------- boot ----------
+  window.__santaBoot = function (fs, config) {
+    if (!fs) { S.error = "Nepodařilo se načíst databázi. Zkontroluj připojení."; render(); return; }
+    if (!config || !config.projectId || /DOPLNIT/.test(config.projectId)) { S.error = "Chybí nastavení databáze."; render(); return; }
+    S.fs = fs;
+    try { S.db = fs.getFirestore(fs.initializeApp(config)); }
+    catch (e) { console.warn(e); S.error = "Nepodařilo se připojit k databázi."; render(); return; }
+    const timer = setTimeout(() => { S.stale = true; render(); }, 10000);
+    const done = k => { S.loaded[k] = true; if (S.loaded.p && S.loaded.w && S.loaded.c) clearTimeout(timer); render(); };
+    const onErr = e => { console.warn(e); clearTimeout(timer); S.error = e && e.code === "permission-denied" ? "Databáze odmítla přístup. Zkontroluj pravidla ve Firebase." : "Nepodařilo se načíst data."; render(); };
+    fs.onSnapshot(fs.collection(S.db, "people"), s => { S.people = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.name); done("p"); }, onErr);
+    fs.onSnapshot(fs.collection(S.db, "wishes"), s => { S.wishes = s.docs.map(d => ({ id: d.id, ...d.data() })); done("w"); }, onErr);
+    fs.onSnapshot(fs.collection(S.db, "claims"), s => { const m = {}; for (const d of s.docs) { const v = d.data(); if (v && v.byPerson) m[d.id] = { id: d.id, ...v }; } S.claims = m; done("c"); }, onErr);
+  };
+  render();
+})();
+</script>
+<script type="module">
+  // Firebase web config (public, meant to be in the page)
+  const firebaseConfig = { apiKey: "AIzaSyBgOhSBYptZWiRwY6QofJm_FpuzG5zDQcQ", authDomain: "santa-claude.firebaseapp.com", projectId: "santa-claude", storageBucket: "santa-claude.firebasestorage.app", messagingSenderId: "587127391367", appId: "1:587127391367:web:ef778ac86fbc3c4da2e422" };
+  try {
+    const app = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    const fst = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+    window.__santaBoot({ initializeApp: app.initializeApp, ...fst }, firebaseConfig);
+  } catch (e) { console.warn(e); window.__santaBoot(null, null); }
+</script>
+</body>
+</html>
